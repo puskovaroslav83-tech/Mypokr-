@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="description" content="Барахолка — общая доска объявлений">
+<title>Барахолка</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f8;--elevated:#ffffff;--label:#0f1222;
+  --secondary:rgba(40,45,70,.55);--tertiary:rgba(40,45,70,.32);
+  --sep:rgba(40,45,70,.10);--fill:rgba(90,100,140,.10);
+  --blue:#4f6ef7;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;
+  --accent:#7c5cff;--pink:#ec4899;--grad:linear-gradient(135deg,#4f6ef7,#7c5cff 50%,#ec4899);
+  --card-shadow:0 8px 24px rgba(40,50,90,.08);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --nav-h:54px;--header-h:54px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --radius:18px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0b0d14;--elevated:#161a26;--label:#f3f5ff;
+    --secondary:rgba(210,215,240,.6);--tertiary:rgba(210,215,240,.35);
+    --sep:rgba(120,130,170,.28);--fill:rgba(120,130,180,.16);
+    --blue:#6b8aff;--card-shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+/* New Year theme */
+html.ny{
+  --bg:#1a0b12;--elevated:#2a1220;--label:#fff8f0;
+  --secondary:rgba(255,230,210,.65);--tertiary:rgba(255,230,210,.35);
+  --sep:rgba(255,180,120,.2);--fill:rgba(255,120,80,.14);
+  --blue:#e11d48;--green:#16a34a;--orange:#fbbf24;--accent:#f59e0b;
+  --grad:linear-gradient(135deg,#e11d48,#f59e0b 55%,#16a34a);
+  --card-shadow:0 10px 30px rgba(120,20,40,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--label);font-size:17px;line-height:1.35;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
+  padding-top:var(--safe-top);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);
+  transition:background .35s,color .35s;
+}
+/* snow layer for NY */
+#snow{pointer-events:none;position:fixed;inset:0;z-index:90;overflow:hidden;display:none}
+html.ny #snow{display:block}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.5)}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+
+.navbar{
+  position:sticky;top:0;z-index:50;height:var(--header-h);
+  display:flex;align-items:center;padding:0 6px 0 8px;
+  background:color-mix(in srgb,var(--bg) 70%,transparent);
+  backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:.5px solid var(--sep);
+}
+.navbar .title{flex:1;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.nav-btn{
+  min-width:44px;min-height:44px;border:none;background:transparent;color:var(--blue);
+  font:600 16px var(--font);padding:0 10px;cursor:pointer;border-radius:12px;
+}
+.nav-btn:active{opacity:.55}
+.avatar-btn{
+  width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;margin-right:8px;
+  display:grid;place-items:center;font-size:18px;color:#fff;background:var(--grad);
+}
+.main{min-height:calc(100% - var(--header-h) - var(--nav-h) - var(--safe-bottom));padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 18px)}
+.screen{padding:0 0 8px}
+.screen.full{padding:0}
+.hero{padding:10px 16px 6px}
+.hero h1{
+  font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html.ny .hero h1{filter:drop-shadow(0 2px 8px rgba(225,29,72,.35))}
+.status-line{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--secondary)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--tertiary)}
+.status-dot.on{background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+.status-dot.off{background:var(--red)}
+.search-wrap{padding:8px 16px}
+.search{
+  display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:14px;
+  background:var(--elevated);color:var(--secondary);box-shadow:var(--card-shadow);
+}
+.search input{flex:1;border:none;background:transparent;font:400 16px var(--font);color:var(--label);outline:none;min-width:0}
+.chips{display:flex;gap:8px;padding:6px 16px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;height:34px;padding:0 14px;border-radius:999px;border:none;
+  background:var(--elevated);color:var(--label);font:600 13px var(--font);cursor:pointer;
+  box-shadow:0 2px 8px rgba(40,50,90,.06);
+}
+.chip.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(79,110,247,.35)}
+html.ny .chip.on{box-shadow:0 6px 16px rgba(225,29,72,.35)}
+.filters{display:flex;align-items:center;gap:10px;padding:0 16px 10px;flex-wrap:wrap}
+.filters select{
+  height:34px;border:none;border-radius:12px;background:var(--elevated);color:var(--label);
+  font:600 13px var(--font);padding:0 12px;outline:none;box-shadow:0 2px 8px rgba(40,50,90,.06);
+}
+.price-range{flex:1;min-width:120px}
+.price-range input[type=range]{width:100%;accent-color:var(--blue)}
+.price-label{font-size:13px;color:var(--secondary);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:4px 16px 22px}
+.card{
+  background:var(--elevated);border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  box-shadow:var(--card-shadow);display:flex;flex-direction:column;transition:transform .15s;
+}
+.card:active{transform:scale(.97)}
+.card.vip{outline:2px solid var(--orange);outline-offset:-1px}
+.card.sold{opacity:.55}
+.card-img{aspect-ratio:1;background:linear-gradient(160deg,var(--fill),transparent);display:grid;place-items:center;font-size:42px;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.badge{
+  position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;padding:4px 8px;
+  border-radius:8px;background:var(--green);color:#fff;
+}
+.badge.vip-b{background:var(--orange);left:auto;right:8px}
+.badge.sold-b{background:var(--red)}
+.card-body{padding:10px 12px 8px;flex:1;display:flex;flex-direction:column;gap:2px}
+.card-price{font-size:16px;font-weight:800}
+.card-title{font-size:13px;color:var(--secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-actions{display:flex;gap:6px;padding:0 10px 10px}
+.card-actions .mini{
+  flex:1;height:34px;border:none;border-radius:12px;font:700 13px var(--font);cursor:pointer;
+  background:var(--fill);color:var(--blue);
+}
+.card-actions .mini.primary{background:var(--grad);color:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--secondary)}
+.empty .sym{font-size:52px;margin-bottom:12px}
+.empty h3{font-size:20px;font-weight:700;color:var(--label);margin-bottom:6px}
+.empty p{font-size:15px}
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);
+  display:flex;background:color-mix(in srgb,var(--elevated) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-top:.5px solid var(--sep);
+}
+.tabbar button{
+  flex:1;border:none;background:transparent;color:var(--secondary);
+  font:600 10px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;cursor:pointer;padding-top:6px;
+}
+.tabbar button[aria-current=page]{color:var(--blue)}
+.tabbar .ico{font-size:22px;line-height:1}
+.fab{
+  position:fixed;right:16px;bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px);z-index:55;
+  width:58px;height:58px;border-radius:50%;border:none;background:var(--grad);color:#fff;
+  font-size:28px;cursor:pointer;box-shadow:0 10px 24px rgba(79,110,247,.4);
+}
+html.ny .fab{box-shadow:0 10px 24px rgba(225,29,72,.45)}
+.fab:active{transform:scale(.94)}
+.detail-media{width:100%;aspect-ratio:1;background:var(--fill);display:grid;place-items:center;font-size:64px;overflow:hidden}
+.detail-media img{width:100%;height:100%;object-fit:cover}
+.detail-body{padding:16px 20px 40px}
+.detail-price{font-size:28px;font-weight:800;margin-bottom:4px}
+.detail-name{font-size:20px;font-weight:700;margin-bottom:12px}
+.detail-meta{font-size:15px;color:var(--secondary);margin:6px 0}
+.detail-desc{margin:16px 0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.action-stack{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:none;font:700 16px var(--font);cursor:pointer;padding:12px 16px;text-decoration:none}
+.btn:active{opacity:.8}
+.btn:disabled{opacity:.4}
+.btn-primary{background:var(--grad);color:#fff}
+.btn-secondary{background:var(--fill);color:var(--blue)}
+.btn-plain{background:transparent;color:var(--blue);font-weight:600;min-height:44px}
+.btn-plain.destructive{color:var(--red)}
+.group{margin:0 16px 22px;background:var(--elevated);border-radius:var(--radius);overflow:hidden;box-shadow:var(--card-shadow)}
+.group-header{font-size:12px;color:var(--secondary);text-transform:uppercase;letter-spacing:.04em;padding:10px 20px 6px;margin:0 0 4px;font-weight:700}
+.cell{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:46px;border-bottom:.5px solid var(--sep)}
+.cell:last-child{border-bottom:none}
+.cell input,.cell select,.cell textarea{flex:1;border:none;background:transparent;font:400 16px var(--font);color:var(--label);outline:none;min-width:0;width:100%}
+.cell textarea{min-height:88px;resize:vertical}
+.cell label{font-size:16px;min-width:90px}
+.cell-btn{width:100%;border:none;background:transparent;text-align:left;font:600 16px var(--font);color:var(--blue);padding:14px 16px;cursor:pointer;border-bottom:.5px solid var(--sep)}
+.cell-btn:last-child{border-bottom:none}
+.cell-btn.destructive{color:var(--red)}
+.cell-btn.center{text-align:center}
+.cell-btn .hint-line{display:block;font-size:13px;color:var(--secondary);font-weight:400;margin-top:2px}
+.auth-wrap{max-width:400px;margin:0 auto;padding:16px 20px 40px}
+.auth-icon{width:80px;height:80px;border-radius:22px;background:var(--grad);display:grid;place-items:center;font-size:40px;margin:8px auto 18px;box-shadow:0 12px 28px rgba(79,110,247,.3)}
+.auth-title{text-align:center;font-size:28px;font-weight:800;margin-bottom:6px}
+.auth-sub{text-align:center;font-size:15px;color:var(--secondary);margin-bottom:22px;line-height:1.4}
+.segmented{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:18px}
+.segmented button{flex:1;border:none;background:transparent;font:700 14px var(--font);color:var(--secondary);height:34px;border-radius:10px;cursor:pointer}
+.segmented button[aria-pressed=true]{background:var(--elevated);color:var(--label);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.field-stack{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.field{background:var(--elevated);border-radius:14px;padding:12px 14px;box-shadow:var(--card-shadow)}
+.field input{width:100%;border:none;background:transparent;font:400 16px var(--font);color:var(--label);outline:none}
+.avatar-picker{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+.avatar-pick{
+  width:48px;height:48px;border-radius:14px;border:2px solid transparent;cursor:pointer;
+  display:grid;place-items:center;font-size:24px;color:#fff;
+}
+.avatar-pick.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}
+.profile-head{text-align:center;padding:22px 16px 10px}
+.profile-head .avatar{width:84px;height:84px;border-radius:26px;margin:0 auto 12px;display:grid;place-items:center;font-size:42px;color:#fff;box-shadow:var(--card-shadow)}
+.profile-name{font-size:22px;font-weight:800}
+.profile-meta{font-size:14px;color:var(--secondary);margin-top:4px}
+.preview{display:block;max-width:100%;max-height:200px;margin:0 16px 16px;border-radius:14px;object-fit:cover;box-shadow:var(--card-shadow)}
+.hint{font-size:13px;color:var(--secondary);text-align:center;line-height:1.4}
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-bottom) + 72px);transform:translateX(-50%);
+  z-index:100;background:rgba(20,22,35,.92);color:#fff;padding:11px 18px;border-radius:14px;
+  font-size:15px;font-weight:600;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+#toast:not(:empty){opacity:1}
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--elevated);border-radius:22px;padding:24px 20px;max-width:340px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal h2{font-size:20px;font-weight:800;text-align:center;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--secondary);text-align:center;margin-bottom:16px;line-height:1.4}
+.modal ul{list-style:none;margin-bottom:18px}
+.modal li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid var(--sep);font-size:15px}
+.modal li:last-child{border-bottom:none}
+.modal .ico-box{width:32px;height:32px;border-radius:10px;background:var(--fill);display:grid;place-items:center;flex:none;font-size:16px}
+.chat-list{padding:8px 0 20px}
+.chat-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:.5px solid var(--sep);background:var(--elevated)}
+.chat-item:active{background:var(--fill)}
+.chat-av{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-prev{font-size:14px;color:var(--secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-time{font-size:12px;color:var(--tertiary);flex:none}
+.chat-unread{background:var(--blue);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 5px;margin-top:4px}
+.chat-thread{display:flex;flex-direction:column;height:calc(100dvh - var(--header-h) - var(--safe-top));max-height:100%}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.bubble{max-width:78%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
+.bubble.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:var(--elevated);border-bottom-left-radius:6px;box-shadow:var(--card-shadow)}
+.bubble .tm{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.chat-input-bar{display:flex;gap:8px;padding:10px 12px;padding-bottom:calc(10px + var(--safe-bottom));background:var(--elevated);border-top:.5px solid var(--sep);flex:none}
+.chat-input-bar input{flex:1;height:42px;border:none;border-radius:21px;background:var(--fill);padding:0 16px;font:400 16px var(--font);color:var(--label);outline:none}
+.chat-input-bar button{width:42px;height:42px;border-radius:50%;border:none;background:var(--grad);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.secret-row{margin-top:28px;padding-top:16px;border-top:.5px solid var(--sep)}
+.secret-row .label{font-size:12px;color:var(--tertiary);margin-bottom:6px}
+.secret-row input{width:100%;height:36px;border:none;border-radius:10px;background:var(--fill);padding:0 12px;font:400 14px var(--font);color:var(--label);outline:none;letter-spacing:.08em}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;font-size:14px;color:var(--secondary);line-height:1.35}
+.check-row input{margin-top:3px;width:18px;height:18px;flex:none}
+</style>
+</head>
+<body>
+<header class="navbar" id="navbar">
+  <button type="button" class="nav-btn" id="btnBack" hidden>‹ Назад</button>
+  <div class="title" id="navTitle">Барахолка</div>
+  <button type="button" class="nav-btn bold" id="btnAcc">Войти</button>
+  <button type="button" class="avatar-btn" id="btnAccAvatar" hidden aria-label="Кабинет">?</button>
+</header>
+
+<main class="main" id="main">
+  <section id="home" class="screen">
+    <div class="hero">
+      <h1 id="heroTitle">Барахолка</h1>
+      <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="statusText">Подключение…</span></div>
+    </div>
+    <div class="search-wrap">
+      <div class="search"><span>⌕</span><input id="q" type="search" placeholder="Поиск" enterkeyhint="search" autocomplete="off"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="filters">
+      <select id="sortSel" aria-label="Сортировка">
+        <option value="new">Сначала новые</option>
+        <option value="cheap">Сначала дешёвые</option>
+        <option value="exp">Сначала дорогие</option>
+      </select>
+      <div class="price-range">
+        <div class="price-label" id="priceLabel">Любая цена</div>
+        <input type="range" id="priceRange" min="0" max="100" value="100">
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="detail" class="screen full" hidden>
+    <div id="detailBody"></div>
+  </section>
+
+  <section id="auth" class="screen full" hidden>
+    <div class="auth-wrap">
+      <div class="auth-icon">🧱</div>
+      <h1 class="auth-title">Барахолка</h1>
+      <p class="auth-sub" id="authSub">Создайте аккаунт по номеру телефона.</p>
+      <div class="segmented">
+        <button type="button" id="tabReg" aria-pressed="true">Регистрация</button>
+        <button type="button" id="tabIn" aria-pressed="false">Вход</button>
+      </div>
+      <p class="group-header" id="avatarLabel" style="text-align:center;margin-bottom:8px">Выберите аватар</p>
+      <div class="avatar-picker" id="avatarPicker"></div>
+      <form id="authForm">
+        <div class="field-stack">
+          <div class="field" id="phoneField"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="Номер телефона" aria-label="Телефон"></div>
+          <div class="field" id="nameField"><input name="n" maxlength="30" placeholder="Имя" autocomplete="nickname" aria-label="Имя"></div>
+          <div class="field"><input name="pw" type="password" minlength="4" required placeholder="Пароль" autocomplete="current-password" aria-label="Пароль"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="authSubmit" style="width:100%">Создать аккаунт</button>
+      </form>
+      <div style="margin-top:12px">
+        <button type="button" class="btn btn-plain" id="btnGuest" style="width:100%">Продолжить без аккаунта</button>
+        <button type="button" class="btn btn-plain destructive" id="btnReset" hidden style="width:100%">Сбросить аккаунт</button>
+      </div>
+      <p class="hint" style="margin-top:20px">Вход по номеру телефона. Лента и чаты общие для всех.</p>
+    </div>
+  </section>
+
+  <section id="formScreen" class="screen full" hidden>
+    <form id="adForm">
+      <p class="group-header">Объявление</p>
+      <div class="group">
+        <div class="cell"><input name="t" required maxlength="60" placeholder="Название" aria-label="Название"></div>
+        <div class="cell"><input name="p" required type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Цена, ₽ (0 — даром)" aria-label="Цена"></div>
+        <div class="cell"><label for="catSel">Категория</label><select name="c" id="catSel" aria-label="Категория" style="text-align:right;color:var(--secondary)"></select></div>
+        <div class="cell"><input name="a" required maxlength="40" placeholder="Район" aria-label="Район"></div>
+        <div class="cell"><textarea name="d" maxlength="400" placeholder="Описание" aria-label="Описание"></textarea></div>
+        <div class="cell"><input name="k" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="Телефон" aria-label="Телефон" readonly style="opacity:.7"></div>
+      </div>
+      <p class="group-header">Фото (необязательно)</p>
+      <div class="group">
+        <div class="cell"><input name="f" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Фото" style="font-size:15px"></div>
+        <label class="check-row"><input type="checkbox" name="noPeople" id="noPeopleCheck"> Подтверждаю: на фото нет людей (лица, портреты запрещены)</label>
+      </div>
+      <img id="preview" class="preview" alt="" hidden>
+      <p class="group-header">Дополнительно</p>
+      <div class="group">
+        <button type="button" class="cell-btn" id="promoToggle">Промокод<span class="hint-line">VIP · nova34</span></button>
+        <div class="cell" id="promoCell" hidden><input name="promo" maxlength="20" placeholder="Промокод" autocapitalize="none" aria-label="Промокод"></div>
+      </div>
+      <div style="padding:8px 16px 24px">
+        <button type="submit" class="btn btn-primary" style="width:100%">Опубликовать</button>
+        <button type="button" class="btn btn-plain" id="formCancel" style="width:100%;margin-top:4px">Отмена</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="prof" class="screen full" hidden>
+    <div class="profile-head">
+      <div class="avatar" id="avatar">?</div>
+      <div class="profile-name" id="profName">—</div>
+      <div class="profile-meta" id="profMeta"></div>
+    </div>
+    <p class="group-header">Аватар</p>
+    <div class="group" style="padding:14px 12px"><div class="avatar-picker" id="profAvatarPicker"></div></div>
+    <p class="group-header">Имя</p>
+    <form id="nameForm">
+      <div class="group">
+        <div class="cell"><input name="n" maxlength="30" required placeholder="Ваше имя" aria-label="Имя"></div>
+        <button type="submit" class="cell-btn center">Сохранить</button>
+      </div>
+    </form>
+    <p class="group-header">Телефон</p>
+    <form id="phoneForm">
+      <div class="group">
+        <div class="cell"><input name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="Номер телефона" aria-label="Телефон"></div>
+        <button type="submit" class="cell-btn center">Сохранить телефон</button>
+      </div>
+    </form>
+    <p class="group-header">Район по умолчанию</p>
+    <form id="areaForm">
+      <div class="group">
+        <div class="cell"><input name="area" maxlength="40" placeholder="Например: Центр, Северный" aria-label="Район"></div>
+        <button type="submit" class="cell-btn center">Сохранить район</button>
+      </div>
+    </form>
+    <p class="group-header">Статистика</p>
+    <div class="group">
+      <div class="cell"><span>Добавили в избранное</span><span id="favCount" style="margin-left:auto;font-weight:600;color:var(--blue)">0</span></div>
+    </div>
+    <p class="group-header">Мои объявления</p>
+    <div class="group" id="mineList"></div>
+    <p class="group-header">Настройки</p>
+    <div class="group">
+      <button type="button" class="cell-btn" id="btnTheme">Тема: Обычная<span class="hint-line">Новый год / обычная</span></button>
+      <button type="button" class="cell-btn" id="btnSold">Проданные<span class="hint-line">В ленте</span></button>
+      <button type="button" class="cell-btn" id="btnSound">Звук<span class="hint-line">Клики</span></button>
+      <button type="button" class="cell-btn" id="btnRefresh">Обновить ленту<span class="hint-line">С сервера</span></button>
+      <button type="button" class="cell-btn destructive" id="btnLogout">Выйти</button>
+    </div>
+  </section>
+
+  <section id="chats" class="screen full" hidden>
+    <div id="chatsList" class="chat-list"></div>
+  </section>
+
+  <section id="chatThread" class="screen full" hidden>
+    <div class="chat-thread">
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-input-bar">
+        <input id="chatInput" type="text" maxlength="500" placeholder="Сообщение…" enterkeyhint="send" autocomplete="off">
+        <button type="button" id="chatSend" aria-label="Отправить">➤</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button type="button" data-go="home" aria-current="page"><span class="ico">⌂</span>Лента</button>
+  <button type="button" data-go="fav"><span class="ico">♡</span>Избранное</button>
+  <button type="button" data-go="chats"><span class="ico">💬</span>Чаты</button>
+  <button type="button" data-go="add"><span class="ico">＋</span>Подать</button>
+  <button type="button" data-go="prof"><span class="ico">☺</span>Кабинет</button>
+</nav>
+<button type="button" class="fab" id="fab" aria-label="Новое">＋</button>
+<div id="snow" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+const NPOINT_ID = "149c9553e9ccf9b0077f";
+const API = "https://api.npoint.io/" + NPOINT_ID;
+const DELETE_KEY = "070809";
+const PROMO = "nova34";
+const MONTH = 30*864e5;
+
+const AVATARS=['🧱','🚲','📚','🎧','☕','🦊','🌟','🎯','🏠','🍀','🎨','🚀'];
+const AVATAR_COLORS=[
+  'linear-gradient(145deg,#c45c3a,#e8b84a)','linear-gradient(145deg,#007aff,#5ac8fa)',
+  'linear-gradient(145deg,#34c759,#30d158)','linear-gradient(145deg,#af52de,#bf5af2)',
+  'linear-gradient(145deg,#ff9500,#ff9f0a)','linear-gradient(145deg,#ff3b30,#ff6961)',
+  'linear-gradient(145deg,#5856d6,#7d7aff)','linear-gradient(145deg,#64d2ff,#00c7be)',
+  'linear-gradient(145deg,#ff2d55,#ff6482)','linear-gradient(145deg,#30b0c7,#40c8e0)',
+  'linear-gradient(145deg,#a2845e,#c4a574)','linear-gradient(145deg,#8e8e93,#aeaeb2)'
+];
+const CATS={'Всё':'🛍️','Транспорт':'🚲','Мебель':'🪑','Электроника':'💻','Детское':'🧸','Одежда':'🧥','Книги':'📚','Разное':'📦'};
+const K={profile:'bkc-profile',session:'bkc-session',fav:'bkc-fav',snd:'bkc-snd',sold:'bkc-sold',onboard:'bkc-onboard',uid:'bkc-uid',theme:'bkc-theme'};
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+
+let toastTimer;
+const toast=msg=>{clearTimeout(toastTimer);const t=$('#toast');if(!t)return;t.textContent=msg||'';if(msg)toastTimer=setTimeout(()=>{t.textContent=''},3400)};
+const load=(key,fb)=>{try{const r=localStorage.getItem(key);return r==null?fb:JSON.parse(r)}catch{return fb}};
+const save=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch{toast('Не хватает места');return false}};
+
+function getUid(){
+  let id=localStorage.getItem(K.uid);
+  if(!id){id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem(K.uid,id)}catch{}}
+  return id;
+}
+const myUid=getUid();
+
+let soundOn=localStorage.getItem(K.snd)!=='0';
+let audioCtx=null;
+function tap(){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.frequency.value=880;g.gain.value=0.04;o.start();
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.08);o.stop(audioCtx.currentTime+0.08);
+  }catch{}
+}
+
+let ads=[], messages=[];
+let fav=load(K.fav,[]);if(!Array.isArray(fav))fav=[];
+let profile=load(K.profile,null);if(profile&&(typeof profile!=='object'||Array.isArray(profile)))profile=null;
+// Сессия сохраняется: один раз вошли — пока не нажмёте «Выйти»
+let unlocked=false;
+if(profile&&profile.hash&&profile.phone&&load(K.session,false)){
+  unlocked=true;
+}else if(profile&&profile.hash&&profile.phone&&load(K.session,null)===null){
+  // старые профили без явной сессии — считаем вошедшими один раз
+  unlocked=true;save(K.session,true);
+}else{
+  unlocked=false;
+}
+let themeNY=localStorage.getItem(K.theme)==='ny';
+
+let cat='Всё',openId=null,sureId=null,maxPrice=Infinity,screen='home';
+let showSold=localStorage.getItem(K.sold)==='1';
+let isReg=true,resetArmed=false,selectedAvatar=0;
+let onboardDone=localStorage.getItem(K.onboard)==='1';
+let online=false,syncing=false;
+let lockQueue=Promise.resolve();
+let activeChatId=null;
+let sendingMsg=false;
+let pendingMsgs=[]; // local optimistic messages waiting to be confirmed on server
+
+function setStatus(ok,text){
+  const d=$('#statusDot'),t=$('#statusText');
+  if(d)d.className='status-dot '+(ok?'on':'off');
+  if(t)t.textContent=text||'';
+}
+
+/* ===== CENSORSHIP ===== */
+const BAD_ROOTS=[
+  'хуй','хуе','хуя','хуи','хуё',
+  'пизд','пезд',
+  'ебал','ебан','ебат','ебло','ебну','ебуч','ёб','еблан',
+  'бляд','блят',
+  'мудак','мудил',
+  'пидор','пидар','педик',
+  'гандон','гондон',
+  'залуп',
+  'шлюх',
+  'дроч',
+  'fuck','shit','bitch','asshole','cunt','dick','nigger','nigga'
+];
+function words(t){return String(t).toLowerCase().match(/[a-zа-яё0-9]+/gi)||[]}
+function isBadWord(w){
+  const s=String(w).toLowerCase().replace(/ё/g,'е');
+  return BAD_ROOTS.some(root=>{
+    const r=root.replace(/ё/g,'е');
+    return s===r||s.startsWith(r)||(r.length>=4&&s.includes(r));
+  });
+}
+function hasBadText(t){
+  if(!t)return false;
+  const low=String(t).toLowerCase().replace(/ё/g,'е');
+  if(words(t).some(isBadWord))return true;
+  return BAD_ROOTS.some(root=>{
+    const r=root.replace(/ё/g,'е');
+    return r.length>=3&&low.includes(r);
+  });
+}
+function cleanTxt(t){
+  return String(t).replace(/[a-zа-яё0-9]+/gi,w=>isBadWord(w)?'***':w);
+}
+
+/* crude skin-tone heuristic to block likely people photos */
+function likelyHasPerson(dataUrl){
+  return new Promise(resolve=>{
+    try{
+      const im=new Image();
+      im.onload=()=>{
+        try{
+          const size=48;
+          const c=document.createElement('canvas');
+          c.width=size;c.height=size;
+          const ctx=c.getContext('2d',{willReadFrequently:true});
+          ctx.drawImage(im,0,0,size,size);
+          const data=ctx.getImageData(0,0,size,size).data;
+          let skin=0,total=size*size;
+          for(let i=0;i<data.length;i+=4){
+            const r=data[i],g=data[i+1],b=data[i+2];
+            // common skin tone ranges
+            if(r>90&&g>40&&b>20&&r>g&&r>b&&(r-g)>12&&(r-b)>15&&g>b*0.7)skin++;
+            else if(r>200&&g>160&&b>140&&r>=g&&g>=b&&(r-b)<90)skin++; // lighter skin
+          }
+          resolve(skin/total>0.22);
+        }catch{resolve(false)}
+      };
+      im.onerror=()=>resolve(false);
+      im.src=dataUrl;
+    }catch{resolve(false)}
+  });
+}
+
+function normalizeAds(list){
+  const now=Date.now();
+  if(!Array.isArray(list))return [];
+  return list.filter(a=>a&&typeof a.t==='string'&&now-(Number(a.time)||0)<MONTH).map(a=>({
+    id:String(a.id||('x'+Math.random().toString(36).slice(2))),
+    t:String(a.t||''),d:String(a.d||''),p:Math.max(0,Number(a.p)||0),
+    c:String(a.c||'Разное'),a:String(a.a||''),k:String(a.k||''),n:String(a.n||''),
+    time:Number(a.time)||now,s:!!a.s,vip:!!a.vip,owner:String(a.owner||''),
+    img:a.img&&typeof a.img==='string'?a.img:null,
+    favs:Array.isArray(a.favs)?a.favs.map(String):[]
+  }));
+}
+
+function normalizeMessages(list){
+  if(!Array.isArray(list))return [];
+  const now=Date.now();
+  return list.filter(m=>m&&m.text&&now-(Number(m.time)||0)<MONTH*2).map(m=>({
+    id:String(m.id||('m'+Math.random().toString(36).slice(2))),
+    from:String(m.from||''),to:String(m.to||''),
+    adId:m.adId?String(m.adId):null,
+    text:String(m.text||'').slice(0,500),
+    time:Number(m.time)||now,
+    fromName:String(m.fromName||''),toName:String(m.toName||'')
+  })).slice(-500);
+}
+
+async function fetchAll(){
+  try{
+    const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const serverAds=normalizeAds(data&&data.ads);
+    const serverMsgs=normalizeMessages(data&&data.messages);
+    // merge pending optimistic messages that server doesn't have yet
+    const ids=new Set(serverMsgs.map(m=>m.id));
+    pendingMsgs=pendingMsgs.filter(m=>!ids.has(m.id)&&Date.now()-m.time<120000);
+    messages=serverMsgs.concat(pendingMsgs).sort((a,b)=>a.time-b.time);
+    ads=serverAds;
+    online=true;
+    setStatus(true,'Онлайн · общая лента');
+    return true;
+  }catch(e){
+    online=false;
+    setStatus(false,'Нет связи с сервером');
+    return false;
+  }
+}
+
+async function saveAll(nextAds, nextMsgs){
+  const cleanAds=normalizeAds(nextAds!=null?nextAds:ads).slice(0,200).map(a=>{
+    const o={id:a.id,t:a.t,d:a.d,p:a.p,c:a.c,a:a.a,k:a.k,n:a.n,time:a.time,s:!!a.s,vip:!!a.vip,owner:a.owner,favs:a.favs||[]};
+    if(a.img&&a.img.length<100000)o.img=a.img;
+    return o;
+  });
+  const toSaveMsgs=normalizeMessages(nextMsgs!=null?nextMsgs:messages).slice(-400);
+  const payload={ads:cleanAds,messages:toSaveMsgs};
+  let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!r.ok){
+    r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  }
+  if(!r.ok)throw new Error('Не удалось сохранить');
+  ads=cleanAds;
+  messages=toSaveMsgs;
+  const savedIds=new Set(toSaveMsgs.map(m=>m.id));
+  pendingMsgs=pendingMsgs.filter(m=>!savedIds.has(m.id));
+}
+
+function withLock(fn){
+  const run=async()=>{
+    syncing=true;
+    try{return await fn()}
+    catch(e){toast(e&&e.message?e.message:'Ошибка');throw e}
+    finally{syncing=false}
+  };
+  const p=lockQueue.then(run,run);
+  lockQueue=p.catch(()=>{});
+  return p;
+}
+
+const rub=n=>Number(n).toLocaleString('ru-RU')+' ₽';
+const isPhone=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=10&&d.length<=15};
+const normPhone=v=>String(v||'').replace(/\D/g,'');
+const live=()=>{const now=Date.now();return ads.filter(a=>a&&a.t&&now-a.time<MONTH)};
+const matchQ=(ad,q)=>{if(!q.length)return true;const hay=(ad.t+' '+(ad.d||'')+' '+(ad.a||'')+' '+(ad.n||'')).toLowerCase();return q.every(w=>hay.includes(w))};
+
+async function hash(pw,salt){
+  const enc=new TextEncoder();
+  const data=enc.encode(salt+'|'+pw);
+  if(crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest('SHA-256',data);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h=0;for(let i=0;i<data.length;i++)h=((h<<5)-h)+data[i]|0;
+  return 'x'+Math.abs(h).toString(16);
+}
+
+function clampAvatar(i){const n=Number(i);if(!Number.isFinite(n))return 0;return Math.max(0,Math.min(AVATARS.length-1,Math.floor(n)))}
+function avatarIndex(){return profile&&profile.avatar!=null?clampAvatar(profile.avatar):clampAvatar(selectedAvatar)}
+function paintAvatar(node,idx){if(!node)return;const i=clampAvatar(idx);node.style.background=AVATAR_COLORS[i];node.textContent=AVATARS[i]}
+function renderAvatarPicker(container,current,onPick){
+  if(!container)return;
+  container.replaceChildren();
+  AVATARS.forEach((a,i)=>{
+    const b=el('button',a,'avatar-pick'+(i===current?' on':''));
+    b.type='button';b.style.background=AVATAR_COLORS[i];
+    b.onclick=()=>{tap();onPick(i)};
+    container.append(b);
+  });
+}
+function hashCode(s){let h=0;const str=String(s);for(let i=0;i<str.length;i++)h=((h<<5)-h)+str.charCodeAt(i)|0;return Math.abs(h)}
+
+function screenId(name){return name==='form'?'formScreen':name}
+
+function updateTabs(){
+  $$('#tabbar button').forEach(b=>{
+    let on=false;
+    if(b.dataset.go==='home')on=screen==='home'&&cat!=='Избранное';
+    if(b.dataset.go==='fav')on=screen==='home'&&cat==='Избранное';
+    if(b.dataset.go==='chats')on=screen==='chats'||screen==='chatThread';
+    if(b.dataset.go==='prof')on=screen==='prof';
+    if(b.dataset.go==='add')on=screen==='form';
+    b.setAttribute('aria-current',on?'page':'false');
+  });
+}
+
+function go(name,opts){
+  opts=opts||{};
+  if(name==='add'){
+    if(!unlocked||!profile){showAuth();return}
+    name='form';
+  }
+  if((name==='chats'||name==='chatThread'||name==='form')&&(!unlocked||!profile)){
+    showAuth();return;
+  }
+  if(name==='prof'&&(!unlocked||!profile)){showAuth();return}
+  if(name===screen&&!opts.force&&name!=='home')return;
+  screen=name;
+
+  const all=['home','detail','auth','formScreen','prof','chats','chatThread'];
+  const target=screenId(name);
+  all.forEach(id=>{
+    const n=document.getElementById(id);
+    if(!n)return;
+    const isTarget=id===target;
+    n.hidden=!isTarget;
+    n.className='screen'+(id!=='home'?' full':'');
+  });
+
+  const hideTabs=name==='auth'||name==='detail'||name==='form'||name==='chatThread';
+  const hideFab=hideTabs||name==='chats'||name==='prof';
+  $('#tabbar').hidden=hideTabs;
+  $('#fab').hidden=hideFab;
+  $('#btnBack').hidden=!(name==='detail'||name==='form'||name==='chatThread');
+  const acc=$('#btnAcc'),accAv=$('#btnAccAvatar');
+  if(unlocked&&profile){acc.hidden=true;accAv.hidden=false;paintAvatar(accAv,avatarIndex())}
+  else{acc.hidden=name==='auth';accAv.hidden=true;acc.textContent='Войти';acc.classList.add('bold')}
+  const titles={home:cat==='Избранное'?'Избранное':'Барахолка',detail:'Объявление',form:'Новое',prof:'Кабинет',auth:'Аккаунт',chats:'Чаты',chatThread:'Чат'};
+  $('#navTitle').textContent=titles[name]||'Барахолка';
+  if(name==='home'){$('#heroTitle').textContent=cat==='Избранное'?'Избранное':'Барахолка'}
+  updateTabs();
+
+  if(name==='home')renderList();
+  if(name==='detail')renderDetail();
+  if(name==='auth')setupAuthUI();
+  if(name==='form')setupForm();
+  if(name==='prof')renderProf();
+  if(name==='chats')renderChatsList();
+  if(name==='chatThread')renderChatThread();
+}
+
+function openFeed(nextCat){
+  cat=nextCat||'Всё';
+  go('home',{force:true});
+  $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.cat===cat));
+}
+
+function card(a){
+  const c=el('article',null,'card'+(a.vip?' vip':'')+(a.s?' sold':''));
+  const img=el('div',null,'card-img');
+  if(a.img){const im=el('img');im.src=a.img;im.alt='';im.loading='lazy';img.append(im)}
+  else img.append(el('span',CATS[a.c]||'📦'));
+  if(Date.now()-a.time<864e5&&!a.s)img.append(el('span','Новое','badge'));
+  if(a.vip)img.append(el('span','VIP','badge vip-b'));
+  if(a.s)img.append(el('span','Продано','badge sold-b'));
+  c.append(img);
+  const body=el('div',null,'card-body');
+  body.append(el('div',a.s?'Продано':(a.p?rub(a.p):'Даром'),'card-price'));
+  body.append(el('div',cleanTxt(a.t),'card-title'));
+  c.append(body);
+  const actions=el('div',null,'card-actions');
+  const writeBtn=el('button','Написать','mini primary');
+  writeBtn.type='button';
+  writeBtn.onclick=e=>{
+    e.stopPropagation();tap();
+    if(!unlocked||!profile){showAuth();return}
+    if(!a.owner){toast('Автор неизвестен');return}
+    if(a.owner===myUid){toast('Это ваше объявление');return}
+    openChatWith(a.owner,a.n||'Пользователь',a.id);
+  };
+  actions.append(writeBtn);
+  const favBtn=el('button',fav.includes(a.id)?'♥':'♡','mini');
+  favBtn.type='button';
+  favBtn.onclick=e=>{e.stopPropagation();toggleFav(a.id);favBtn.textContent=fav.includes(a.id)?'♥':'♡'};
+  actions.append(favBtn);
+  c.append(actions);
+  c.onclick=()=>{tap();openId=a.id;go('detail',{force:true})};
+  return c;
+}
+
+function emptyBox(title,sub,symbol){
+  const d=el('div',null,'empty');
+  d.append(el('div',symbol||'🧱','sym'));
+  d.append(el('h3',title));
+  d.append(el('p',sub||''));
+  return d;
+}
+
+function renderList(){
+  const grid=$('#grid');if(!grid)return;
+  const ids=new Set(live().map(a=>a.id));
+  const before=fav.length;
+  fav=fav.filter(id=>ids.has(id));
+  if(fav.length!==before)save(K.fav,fav);
+
+  let list=live().filter(a=>{
+    if(cat==='Избранное')return fav.indexOf(a.id)>=0;
+    if(cat!=='Всё'&&a.c!==cat)return false;
+    if(!showSold&&a.s)return false;
+    if(a.p>maxPrice)return false;
+    const q=($('#q')&&$('#q').value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return matchQ(a,q);
+  });
+  const sort=$('#sortSel')&&$('#sortSel').value||'new';
+  if(sort==='cheap')list.sort((a,b)=>a.p-b.p||b.time-a.time);
+  else if(sort==='exp')list.sort((a,b)=>b.p-a.p||b.time-a.time);
+  else list.sort((a,b)=>(b.vip-a.vip)||b.time-a.time);
+
+  grid.replaceChildren();
+  if(!list.length){
+    grid.append(emptyBox('Пока пусто',cat==='Избранное'?'Добавляйте объявления сердечком':'Нажмите ＋ чтобы добавить',cat==='Избранное'?'♡':'🧱'));
+    return;
+  }
+  list.forEach(a=>grid.append(card(a)));
+}
+
+function toggleFav(id){
+  tap();
+  const i=fav.indexOf(id);
+  if(i>=0)fav.splice(i,1);else fav.push(id);
+  save(K.fav,fav);
+  withLock(async()=>{
+    await fetchAll();
+    const ad=ads.find(x=>x.id===id);
+    if(!ad)return;
+    ad.favs=ad.favs||[];
+    const idx=ad.favs.indexOf(myUid);
+    if(i>=0){if(idx>=0)ad.favs.splice(idx,1)}
+    else{if(idx<0)ad.favs.push(myUid)}
+    await saveAll(ads,messages);
+  }).catch(()=>{});
+  if(screen==='home')renderList();
+  if(screen==='detail')renderDetail();
+}
+
+function renderDetail(){
+  const a=live().find(x=>x.id===openId);
+  if(!a){openId=null;go('home',{force:true});toast('Объявление недоступно');return}
+  const root=$('#detailBody');if(!root)return;
+  root.replaceChildren();
+  const media=el('div',null,'detail-media');
+  if(a.img){const im=el('img');im.src=a.img;im.alt='';media.append(im)}
+  else media.append(el('span',CATS[a.c]||'📦'));
+  root.append(media);
+  const body=el('div',null,'detail-body');
+  body.append(el('div',a.s?'Продано':(a.p?rub(a.p):'Даром'),'detail-price'));
+  body.append(el('div',cleanTxt(a.t),'detail-name'));
+  if(a.vip){const t=el('div','★ VIP','detail-meta');t.style.color='var(--orange)';t.style.fontWeight='600';body.append(t)}
+  body.append(el('div','📍  '+cleanTxt(a.a||'—'),'detail-meta'));
+  body.append(el('div',(CATS[a.c]||'')+'  '+(a.c||''),'detail-meta'));
+  body.append(el('div','☺  '+cleanTxt(a.n||'Без имени'),'detail-meta'));
+  body.append(el('div','♡  В избранном: '+(a.favs?a.favs.length:0),'detail-meta'));
+  if(a.d)body.append(el('div',cleanTxt(a.d),'detail-desc'));
+
+  const stack=el('div',null,'action-stack');
+  if(a.owner!==myUid){
+    const write=el('button','Написать в чат','btn btn-primary');
+    write.type='button';
+    write.onclick=()=>{tap();if(!unlocked||!profile){showAuth();return}openChatWith(a.owner,a.n||'Пользователь',a.id)};
+    stack.append(write);
+  }
+  const favBtn=el('button',fav.includes(a.id)?'Убрать из избранного':'В избранное','btn btn-secondary');
+  favBtn.type='button';
+  favBtn.onclick=()=>{toggleFav(a.id);favBtn.textContent=fav.includes(a.id)?'Убрать из избранного':'В избранное'};
+  stack.append(favBtn);
+
+  if(a.owner===myUid){
+    const sold=el('button',a.s?'Вернуть в продажу':'Отметить проданным','btn btn-secondary');
+    sold.type='button';
+    sold.onclick=()=>withLock(async()=>{
+      await fetchAll();
+      const ad=ads.find(x=>x.id===a.id);if(!ad)return;
+      ad.s=!ad.s;await saveAll(ads,messages);toast(ad.s?'Продано':'Снова в продаже');renderDetail();
+    });
+    stack.append(sold);
+    const del=el('button','Удалить объявление','btn btn-plain destructive');
+    del.type='button';
+    del.onclick=()=>{
+      if(sureId!==a.id){sureId=a.id;del.textContent='Точно удалить?';setTimeout(()=>{if(sureId===a.id){sureId=null;del.textContent='Удалить объявление'}},3000);return}
+      sureId=null;
+      withLock(async()=>{
+        await fetchAll();
+        ads=ads.filter(x=>x.id!==a.id);
+        await saveAll(ads,messages);toast('Удалено');go('home',{force:true});
+      });
+    };
+    stack.append(del);
+  }
+  body.append(stack);
+
+  /* Secret delete key — anyone who knows the key can remove the ad */
+  const secret=el('div',null,'secret-row');
+  secret.append(el('div','ключ','label'));
+  const keyInput=el('input');
+  keyInput.type='password';
+  keyInput.inputMode='numeric';
+  keyInput.maxLength=12;
+  keyInput.placeholder='••••••';
+  keyInput.autocomplete='off';
+  keyInput.setAttribute('aria-label','ключ');
+  keyInput.onkeydown=e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      tryDeleteByKey(a.id,keyInput.value);
+    }
+  };
+  secret.append(keyInput);
+  body.append(secret);
+
+  root.append(body);
+}
+
+async function tryDeleteByKey(adId,key){
+  if(String(key||'').trim()!==DELETE_KEY){
+    toast('Неверный ключ');
+    return;
+  }
+  try{
+    await withLock(async()=>{
+      await fetchAll();
+      const before=ads.length;
+      ads=ads.filter(x=>x.id!==adId);
+      if(ads.length===before){toast('Объявление уже удалено');return}
+      await saveAll(ads,messages);
+      toast('Объявление удалено по ключу');
+      go('home',{force:true});
+    });
+  }catch{
+    toast('Не удалось удалить');
+  }
+}
+
+function setupForm(){
+  const sel=$('#catSel');
+  if(sel&&!sel.options.length){
+    Object.keys(CATS).filter(c=>c!=='Всё').forEach(c=>{
+      const o=document.createElement('option');o.value=c;o.textContent=CATS[c]+' '+c;sel.append(o);
+    });
+  }
+  const form=$('#adForm');
+  if(form&&profile){
+    if(form.k)form.k.value=profile.displayPhone||profile.phone||'';
+    // подставить район по умолчанию, если поле пустое
+    if(form.a&&!form.a.value&&profile.area)form.a.value=profile.area;
+  }
+  const np=$('#noPeopleCheck');if(np)np.checked=false;
+}
+
+function setupAuthUI(){
+  const show=isReg;
+  $('#avatarLabel').hidden=!show;
+  $('#avatarPicker').hidden=!show;
+  $('#nameField').hidden=!show;
+  $('#authForm').n.required=show;
+  if(show)renderAvatarPicker($('#avatarPicker'),selectedAvatar,function pick(i){selectedAvatar=i;renderAvatarPicker($('#avatarPicker'),i,pick)});
+  $('#tabReg').setAttribute('aria-pressed',show?'true':'false');
+  $('#tabIn').setAttribute('aria-pressed',show?'false':'true');
+}
+
+function showAuth(forceReg){
+  isReg=forceReg!=null?forceReg:!profile;
+  resetArmed=false;
+  selectedAvatar=(profile&&profile.avatar!=null)?clampAvatar(profile.avatar):Math.floor(Math.random()*AVATARS.length);
+  $('#nameField').hidden=!isReg;$('#authForm').n.required=isReg;
+  $('#authSubmit').textContent=isReg?'Создать аккаунт':'Войти';
+  const br=$('#btnReset');br.hidden=!profile;br.textContent='Сбросить аккаунт';
+  $('#authSub').textContent=isReg?'Введите телефон, имя и пароль.':(profile?'С возвращением! Телефон и пароль.':'Войдите по номеру телефона.');
+  go('auth',{force:true});
+}
+
+function closeOnboard(){
+  onboardDone=true;localStorage.setItem(K.onboard,'1');
+  const m=$('#onboard');if(m)m.remove();
+}
+
+$('#tabReg').onclick=()=>{
+  isReg=true;resetArmed=false;$('#nameField').hidden=false;$('#authForm').n.required=true;
+  $('#authSubmit').textContent='Создать аккаунт';$('#authSub').textContent='Введите телефон, имя и пароль.';setupAuthUI();
+};
+$('#tabIn').onclick=()=>{
+  isReg=false;resetArmed=false;$('#nameField').hidden=true;$('#authForm').n.required=false;
+  $('#authSubmit').textContent='Войти';
+  $('#authSub').textContent=profile?'С возвращением! Телефон и пароль.':'Войдите по номеру телефона.';
+  setupAuthUI();
+};
+
+$('#authForm').onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$('#authSubmit');if(btn)btn.disabled=true;
+  try{
+    const form=$('#authForm'),pw=form.pw.value,phone=(form.phone.value||'').trim();
+    if(!isPhone(phone)){toast('Введите корректный номер телефона');return}
+    if(isReg){
+      const n=(form.n.value||'').trim();
+      if(!n){toast('Укажите имя');return}
+      if(hasBadText(n)){toast('Имя содержит недопустимые слова');return}
+      const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      profile={n,phone:normPhone(phone),displayPhone:phone,salt,hash:await hash(pw,salt),avatar:clampAvatar(selectedAvatar)};
+      save(K.profile,profile);
+      unlocked=true;save(K.session,true);
+      toast('Аккаунт создан');
+      go('home',{force:true});
+    }else{
+      if(!profile){toast('Сначала создайте аккаунт на этом устройстве');return}
+      if(normPhone(phone)!==normPhone(profile.phone||'')){toast('Неверный номер телефона');return}
+      if(await hash(pw,profile.salt)!==profile.hash){toast('Неверный пароль');return}
+      unlocked=true;save(K.session,true);
+      toast('С возвращением, '+profile.n);
+      go('home',{force:true});
+    }
+  }finally{if(btn)btn.disabled=false}
+};
+
+$('#btnGuest').onclick=()=>{unlocked=false;go('home',{force:true})};
+$('#btnReset').onclick=()=>{
+  if(!resetArmed){resetArmed=true;$('#btnReset').textContent='Точно сбросить?';setTimeout(()=>{resetArmed=false;$('#btnReset').textContent='Сбросить аккаунт'},3000);return}
+  profile=null;unlocked=false;fav=[];save(K.fav,[]);
+  try{localStorage.removeItem(K.profile);localStorage.removeItem(K.session)}catch{}
+  $('#authForm').reset();selectedAvatar=Math.floor(Math.random()*AVATARS.length);
+  isReg=true;setupAuthUI();toast('Аккаунт сброшен');
+};
+
+function renderProf(){
+  if(!unlocked||!profile){showAuth();return}
+  paintAvatar($('#avatar'),avatarIndex());
+  $('#profName').textContent=profile.n||'';
+  const mine=live().filter(a=>a.owner===myUid);
+  let totalFavs=0;
+  mine.forEach(a=>{totalFavs+=(a.favs||[]).length});
+  $('#favCount').textContent=String(totalFavs);
+  $('#profMeta').textContent=mine.length+' объявл. · '+(online?'онлайн':'офлайн');
+  const phoneInput=$('#phoneForm')&&$('#phoneForm').elements&&$('#phoneForm').elements.phone;
+  if(phoneInput)phoneInput.value=profile.displayPhone||profile.phone||'';
+  const areaInput=$('#areaForm')&&$('#areaForm').elements&&$('#areaForm').elements.area;
+  if(areaInput)areaInput.value=profile.area||'';
+  const nameInput=$('#nameForm')&&$('#nameForm').elements&&$('#nameForm').elements.n;
+  if(nameInput)nameInput.value=profile.n||'';
+  function onPickAvatar(i){
+    profile=Object.assign({},profile,{avatar:i});save(K.profile,profile);selectedAvatar=i;
+    paintAvatar($('#avatar'),i);paintAvatar($('#btnAccAvatar'),i);
+    renderAvatarPicker($('#profAvatarPicker'),i,onPickAvatar);toast('Аватар обновлён');
+  }
+  renderAvatarPicker($('#profAvatarPicker'),avatarIndex(),onPickAvatar);
+  const box=$('#mineList');if(!box)return;
+  box.replaceChildren();
+  if(!mine.length){box.append(el('div','Пока нет объявлений','cell'));return}
+  mine.sort((a,b)=>b.time-a.time).forEach(a=>{
+    const row=el('button',null,'cell-btn');
+    row.type='button';
+    const title=el('span',cleanTxt(a.t)+(a.s?' · продано':''));
+    const hint=el('span',(a.p?rub(a.p):'Даром')+' · ♡ '+(a.favs?a.favs.length:0),'hint-line');
+    row.append(title,hint);
+    row.onclick=()=>{openId=a.id;go('detail',{force:true})};
+    box.append(row);
+  });
+}
+
+$('#nameForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!profile)return;
+  const n=($('#nameForm').n.value||'').trim();
+  if(!n){toast('Укажите имя');return}
+  if(hasBadText(n)){toast('Имя содержит недопустимые слова');return}
+  profile=Object.assign({},profile,{n});save(K.profile,profile);
+  $('#profName').textContent=n;toast('Имя сохранено');
+};
+
+$('#phoneForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!profile)return;
+  const phone=($('#phoneForm').phone.value||'').trim();
+  if(!isPhone(phone)){toast('Введите корректный номер');return}
+  profile=Object.assign({},profile,{phone:normPhone(phone),displayPhone:phone});
+  save(K.profile,profile);
+  toast('Телефон сохранён');
+  // обновить поле в форме объявления
+  const k=$('#adForm')&&$('#adForm').k;if(k)k.value=phone;
+};
+
+$('#areaForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!profile)return;
+  const area=($('#areaForm').area.value||'').trim();
+  if(hasBadText(area)){toast('Недопустимые слова в районе');return}
+  profile=Object.assign({},profile,{area});
+  save(K.profile,profile);
+  toast(area?'Район сохранён':'Район очищен');
+};
+
+$('#btnTheme').onclick=()=>{tap();toggleTheme()};
+$('#btnSold').onclick=()=>{
+  showSold=!showSold;localStorage.setItem(K.sold,showSold?'1':'0');
+  toast(showSold?'Проданные видны':'Проданные скрыты');
+  if(screen==='home')renderList();
+};
+$('#btnSound').onclick=()=>{
+  soundOn=!soundOn;localStorage.setItem(K.snd,soundOn?'1':'0');
+  toast(soundOn?'Звук включён':'Звук выключен');
+};
+$('#btnRefresh').onclick=()=>withLock(async()=>{
+  await fetchAll();renderList();toast('Лента обновлена');
+});
+$('#btnLogout').onclick=()=>{
+  unlocked=false;save(K.session,false);toast('Вы вышли');go('home',{force:true});
+};
+
+/* ===== CHATS (fixed) ===== */
+function getConversations(){
+  const map={};
+  messages.forEach(m=>{
+    if(m.from!==myUid&&m.to!==myUid)return;
+    const peer=m.from===myUid?m.to:m.from;
+    let peerName=m.from===myUid?(m.toName||''):(m.fromName||'');
+    if(!peerName)peerName=localStorage.getItem('bkc-peer-'+peer)||'Пользователь';
+    if(!map[peer])map[peer]={peer,peerName,last:m,unread:0};
+    if(m.time>=(map[peer].last.time||0)){
+      map[peer].last=m;
+      if(peerName)map[peer].peerName=peerName;
+    }
+    const lastRead=Number(localStorage.getItem('bkc-read-'+peer)||0);
+    if(m.to===myUid&&m.time>lastRead)map[peer].unread++;
+  });
+  return Object.values(map).sort((a,b)=>b.last.time-a.last.time);
+}
+
+function openChatWith(peerUid,peerName){
+  if(!peerUid){toast('Нельзя написать');return}
+  if(peerUid===myUid){toast('Это вы');return}
+  if(!unlocked||!profile){showAuth();return}
+  activeChatId=peerUid;
+  try{localStorage.setItem('bkc-peer-'+peerUid,peerName||'Пользователь')}catch{}
+  go('chatThread',{force:true});
+}
+
+function renderChatsList(){
+  const root=$('#chatsList');if(!root)return;
+  root.replaceChildren();
+  const convs=getConversations();
+  if(!convs.length){
+    root.append(emptyBox('Нет чатов','Нажмите «Написать» под объявлением','💬'));
+    return;
+  }
+  convs.forEach(c=>{
+    const item=el('div',null,'chat-item');
+    const av=el('div',null,'chat-av');
+    av.style.background=AVATAR_COLORS[hashCode(c.peer)%AVATAR_COLORS.length];
+    av.textContent=(c.peerName||'?')[0]||'?';
+    item.append(av);
+    const info=el('div',null,'chat-info');
+    info.append(el('div',c.peerName||'Пользователь','chat-name'));
+    info.append(el('div',(c.last.from===myUid?'Вы: ':'')+cleanTxt(c.last.text),'chat-prev'));
+    item.append(info);
+    const right=el('div',null,'');
+    right.style.textAlign='right';
+    right.append(el('div',new Date(c.last.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),'chat-time'));
+    if(c.unread){const u=el('span',String(c.unread),'chat-unread');right.append(u)}
+    item.append(right);
+    item.onclick=()=>{tap();activeChatId=c.peer;go('chatThread',{force:true})};
+    root.append(item);
+  });
+}
+
+function renderChatThread(){
+  const root=$('#chatMsgs');if(!root)return;
+  root.replaceChildren();
+  if(!activeChatId){go('chats',{force:true});return}
+  const peerName=localStorage.getItem('bkc-peer-'+activeChatId)||'Пользователь';
+  $('#navTitle').textContent=peerName;
+  try{localStorage.setItem('bkc-read-'+activeChatId,String(Date.now()))}catch{}
+  const thread=messages
+    .filter(m=>(m.from===myUid&&m.to===activeChatId)||(m.from===activeChatId&&m.to===myUid))
+    .sort((a,b)=>a.time-b.time);
+  if(!thread.length)root.append(el('div','Напишите первое сообщение','hint'));
+  thread.forEach(m=>{
+    const b=el('div',null,'bubble '+(m.from===myUid?'me':'them'));
+    b.append(document.createTextNode(cleanTxt(m.text)));
+    b.append(el('span',new Date(m.time).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),'tm'));
+    root.append(b);
+  });
+  requestAnimationFrame(()=>{root.scrollTop=root.scrollHeight});
+}
+
+async function sendChatMessage(){
+  if(sendingMsg)return;
+  const input=$('#chatInput');
+  const sendBtn=$('#chatSend');
+  const text=(input.value||'').trim();
+  if(!text)return;
+  if(hasBadText(text)){toast('Сообщение содержит недопустимые слова');return}
+  if(!activeChatId||!profile){toast('Войдите в аккаунт');return}
+
+  sendingMsg=true;
+  if(sendBtn)sendBtn.disabled=true;
+
+  const msg={
+    id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    from:myUid,
+    to:activeChatId,
+    text:text.slice(0,500),
+    time:Date.now(),
+    fromName:profile.n||'',
+    toName:localStorage.getItem('bkc-peer-'+activeChatId)||''
+  };
+
+  // optimistic
+  pendingMsgs.push(msg);
+  messages=messages.concat([msg]);
+  input.value='';
+  renderChatThread();
+
+  try{
+    await withLock(async()=>{
+      const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});
+      if(!r.ok)throw new Error('Нет сети');
+      const data=await r.json();
+      let serverAds=normalizeAds(data&&data.ads);
+      let serverMsgs=normalizeMessages(data&&data.messages);
+      const ids=new Set(serverMsgs.map(m=>m.id));
+      // все ожидающие + текущее
+      const toMerge=pendingMsgs.slice();
+      if(!toMerge.some(m=>m.id===msg.id))toMerge.push(msg);
+      toMerge.forEach(m=>{if(!ids.has(m.id)){serverMsgs.push(m);ids.add(m.id)}});
+      serverMsgs=normalizeMessages(serverMsgs);
+      await saveAll(serverAds,serverMsgs);
+      // локально синхронизируем
+      messages=serverMsgs.concat(pendingMsgs.filter(m=>!ids.has(m.id)));
+      pendingMsgs=pendingMsgs.filter(m=>m.id!==msg.id&&!ids.has(m.id));
+    });
+    renderChatThread();
+  }catch(e){
+    toast('Не отправлено — проверьте интернет');
+  }finally{
+    sendingMsg=false;
+    if(sendBtn)sendBtn.disabled=false;
+  }
+}
+
+$('#chatSend').onclick=()=>{tap();sendChatMessage()};
+$('#chatInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendChatMessage()}};
+
+/* ===== ADS FORM ===== */
+$('#formCancel').onclick=()=>{
+  $('#adForm').reset();$('#preview').hidden=true;$('#promoCell').hidden=true;
+  openFeed(cat==='Избранное'?'Всё':cat);
+};
+$('#promoToggle').onclick=()=>{
+  const c=$('#promoCell');c.hidden=!c.hidden;
+  if(!c.hidden)$('#adForm').promo.focus();else $('#adForm').promo.value='';
+};
+
+const readUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function shrink(file){
+  const im=new Image();im.src=await readUrl(file);await im.decode();
+  const c=document.createElement('canvas');
+  const k=Math.min(1,360/Math.max(im.width,im.height));
+  c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.45);
+}
+
+$('#adForm').f.onchange=async()=>{
+  const files=$('#adForm').f.files;const prev=$('#preview');prev.hidden=true;
+  if(!files.length)return;
+  const f=files[0];
+  if(f.size>8*1024*1024){toast('Фото слишком большое (макс. 8 МБ)');$('#adForm').f.value='';return}
+  if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){toast('Только JPG, PNG, WEBP');$('#adForm').f.value='';return}
+  try{
+    const url=await readUrl(f);
+    if(await likelyHasPerson(url)){
+      toast('Похоже, на фото есть человек — такие фото запрещены');
+      $('#adForm').f.value='';
+      return;
+    }
+    prev.src=url;await prev.decode();prev.hidden=false;
+  }catch{$('#adForm').f.value='';toast('Нужен JPG или PNG')}
+};
+
+$('#adForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!unlocked||!profile){showAuth();return}
+  const form=$('#adForm');
+  const t=(form.t.value||'').trim();
+  const d=(form.d.value||'').trim();
+  const a=(form.a.value||'').trim();
+  const k=profile.displayPhone||profile.phone||(form.k.value||'').trim();
+  if(!t){toast('Укажите название');return}
+  if(hasBadText(t)||hasBadText(d)||hasBadText(a)||hasBadText(profile.n||'')){
+    toast('Текст содержит недопустимые слова — исправьте');
+    return;
+  }
+  if(!isPhone(k)){toast('Нет номера телефона в профиле — войдите заново');return}
+  const p=Math.max(0,Number(form.p.value)||0);
+  const c=form.c.value||'Разное';
+  const vip=(form.promo.value||'').trim().toLowerCase()===PROMO;
+  let img=null;
+  if(form.f.files&&form.f.files[0]){
+    if(!form.noPeople.checked){toast('Подтвердите, что на фото нет людей');return}
+    try{
+      const raw=await readUrl(form.f.files[0]);
+      if(await likelyHasPerson(raw)){toast('Похоже, на фото есть человек — запрещено');return}
+      img=await shrink(form.f.files[0]);
+    }catch{toast('Не удалось обработать фото');return}
+  }
+  const ad={
+    id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    t,d,p,c,a,k,n:profile.n||'',time:Date.now(),s:false,vip,owner:myUid,img,favs:[]
+  };
+  try{
+    await withLock(async()=>{
+      await fetchAll();
+      ads.unshift(ad);
+      await saveAll(ads,messages);
+    });
+    form.reset();$('#preview').hidden=true;$('#promoCell').hidden=true;
+    if(profile){
+      form.k.value=profile.displayPhone||profile.phone||'';
+      if(profile.area)form.a.value=profile.area;
+    }
+    toast(vip?'VIP-объявление опубликовано':'Опубликовано');
+    openFeed('Всё');
+  }catch(err){
+    toast('Не удалось опубликовать');
+  }
+};
+
+/* ===== NAV ===== */
+$$('#tabbar button').forEach(b=>{
+  b.onclick=()=>{
+    tap();
+    const g=b.dataset.go;
+    if(g==='home')openFeed('Всё');
+    else if(g==='fav')openFeed('Избранное');
+    else if(g==='chats')go('chats',{force:true});
+    else if(g==='add')go('add');
+    else if(g==='prof')go('prof',{force:true});
+  };
+});
+$('#fab').onclick=()=>{tap();go('add')};
+$('#btnBack').onclick=()=>{
+  tap();
+  if(screen==='chatThread')go('chats',{force:true});
+  else go('home',{force:true});
+};
+$('#btnAcc').onclick=()=>{tap();showAuth()};
+$('#btnAccAvatar').onclick=()=>{tap();go('prof',{force:true})};
+
+$('#q').oninput=()=>{if(screen==='home')renderList()};
+$('#sortSel').onchange=()=>{if(screen==='home')renderList()};
+$('#priceRange').oninput=e=>{
+  const v=Number(e.target.value);
+  maxPrice=v>=100?Infinity:Math.round(Math.pow(10,v/20)*100);
+  $('#priceLabel').textContent=maxPrice===Infinity?'Любая цена':'До '+rub(maxPrice);
+  if(screen==='home')renderList();
+};
+
+function buildChips(){
+  const box=$('#chips');box.replaceChildren();
+  Object.keys(CATS).forEach(c=>{
+    const b=el('button',CATS[c]+' '+c,'chip'+(c===cat?' on':''));
+    b.type='button';b.dataset.cat=c;
+    b.onclick=()=>{tap();openFeed(c)};
+    box.append(b);
+  });
+}
+
+function showOnboard(){
+  if(onboardDone)return;
+  const bg=el('div',null,'modal-bg');bg.id='onboard';
+  const m=el('div',null,'modal');
+  const icon=el('div','🧱','');icon.style.cssText='width:56px;height:56px;border-radius:14px;background:linear-gradient(160deg,#c45c3a,#8a3a28);display:grid;place-items:center;font-size:28px;margin:0 auto 12px';
+  m.append(icon);
+  m.append(el('h2','Барахолка'));
+  m.append(el('p','Краткая инструкция.'));
+  const ul=el('ul');
+  [
+    ['⌂','Лента — общие объявления всех'],
+    ['♡','Избранное — сохранённые'],
+    ['💬','Чаты — переписка в приложении'],
+    ['＋','Подать — новое объявление'],
+    ['☺','Кабинет — профиль и товары']
+  ].forEach(([ico,txt])=>{
+    const li=el('li');
+    li.append(el('span',ico,'ico-box'),document.createTextNode(txt));
+    ul.append(li);
+  });
+  m.append(ul);
+  const ok=el('button','Понятно','btn btn-primary');ok.type='button';ok.style.width='100%';
+  ok.onclick=()=>{closeOnboard()};
+  m.append(ok);
+  bg.append(m);
+  document.body.append(bg);
+}
+
+/* Theme */
+function applyTheme(){
+  document.documentElement.classList.toggle('ny', themeNY);
+  const snow=$('#snow');
+  if(snow){
+    snow.replaceChildren();
+    if(themeNY){
+      for(let i=0;i<28;i++){
+        const f=el('span','❄','flake');
+        f.style.left=(Math.random()*100)+'%';
+        f.style.fontSize=(10+Math.random()*16)+'px';
+        f.style.animationDuration=(6+Math.random()*10)+'s';
+        f.style.animationDelay=(Math.random()*8)+'s';
+        f.style.opacity=String(0.4+Math.random()*0.5);
+        snow.append(f);
+      }
+    }
+  }
+  const btn=$('#btnTheme');
+  if(btn){
+    btn.innerHTML='Тема: '+(themeNY?'🎄 Новый год':'Обычная')+'<span class="hint-line">'+(themeNY?'Нажмите для обычной':'Нажмите для новогодней')+'</span>';
+  }
+}
+function toggleTheme(){
+  themeNY=!themeNY;
+  localStorage.setItem(K.theme,themeNY?'ny':'normal');
+  applyTheme();
+  toast(themeNY?'Новогодняя тема 🎄':'Обычная тема');
+}
+
+/* Init */
+applyTheme();
+buildChips();
+(async()=>{
+  await fetchAll();
+  if(unlocked&&profile){
+    paintAvatar($('#btnAccAvatar'),avatarIndex());
+    $('#btnAcc').hidden=true;$('#btnAccAvatar').hidden=false;
+  }
+  renderList();
+  showOnboard();
+  setInterval(async()=>{
+    if(document.hidden)return;
+    const ok=await fetchAll();
+    if(!ok)return;
+    if(screen==='home')renderList();
+    if(screen==='chats')renderChatsList();
+    if(screen==='chatThread')renderChatThread();
+    if(screen==='prof')renderProf();
+    if(screen==='detail')renderDetail();
+  },15000);
+})();
+})();
+</script>
+</body>
+</html>
